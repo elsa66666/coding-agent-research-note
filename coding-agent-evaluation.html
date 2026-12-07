@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>长程 Coding Agent 评测方法手册</title><style>:root{--paper:#faf8f3;--ink:#202e29;--muted:#53665d;--green:#18533e;--line:#c8d1c6;--mint:#eaf0e7}
+*{box-sizing:border-box}html{scroll-padding-top:25px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 "Inter","Microsoft YaHei UI","Microsoft YaHei",sans-serif}a{color:var(--green);text-underline-offset:3px}a:focus-visible,button:focus-visible{outline:3px solid #b65624;outline-offset:3px}
+header{background:#193e32;color:#fbfaf3;border-bottom:6px solid #aec6a2}.hero,.layout{max-width:1220px;margin:auto;padding:0 48px}.hero{padding-top:48px;padding-bottom:40px}.hero h1{font:700 clamp(31px,4.5vw,60px)/1.25 "STIX Two Text","SimSun",serif;margin:0 0 16px}.hero p{max-width:70ch;color:#e1eade;margin:0 0 8px;font-size:17px}.layout{display:grid;grid-template-columns:175px minmax(0,1fr);gap:56px}nav{align-self:start;position:sticky;top:24px;margin-top:40px;border-left:1px solid var(--line);padding-left:16px}nav strong{display:block;margin:0 0 10px;color:var(--green)}nav a{display:block;text-decoration:none;padding:4px 0;color:var(--muted)}nav a:hover,nav a:focus{color:var(--green);text-decoration:underline}article{min-width:0;padding-bottom:52px}section{padding:36px 0 32px;border-bottom:1px solid var(--line)}.kicker{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--green);margin:0 0 6px}h2{font:700 clamp(24px,3vw,34px)/1.4 "STIX Two Text","SimSun",serif;margin:0 0 18px}h3{margin:0}p{margin:12px 0}b,strong{font-weight:700}ol,ul{padding-left:1.6em}li{margin:.6em 0}li::marker{color:var(--green);font-weight:700}.tablewrap{overflow-x:auto;margin:17px 0}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.65}td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:11px 12px}thead{background:var(--mint)}tbody th{min-width:6em;color:var(--green)}.note,.calc{background:var(--mint);padding:17px 21px;margin:20px 0;border-left:4px solid #5d8462}.note p{margin:4px 0 0}.note ul{margin:6px 0 0}.note li{margin:.25em 0}.bridge{background:#fff5ee;padding:17px 21px;margin:20px 0;border-left:4px solid #b65624}.bridge b{color:#843d31}.bridge p{margin:4px 0 0}.source,.ref,small{font-size:13px}.ref{display:inline-block;font-weight:600;margin-left:.35em}.source{color:var(--muted)}.cell{font:inherit;border:1px solid #9c685b;background:#fff5ee;color:#843d31;padding:5px 12px;border-radius:5px;cursor:pointer}.cell[aria-pressed=true]{border-color:#799685;color:#204f3b;background:#f8fff7}.outputs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.outputs div{background:var(--paper);padding:10px}.outputs b{display:block;font:600 26px/1.5 "IBM Plex Mono",monospace}.outputs small{display:block;color:var(--muted)}#sources li{overflow-wrap:anywhere}#sources span{display:block;color:var(--muted);font-size:14px}
+@media(max-width:800px){.hero,.layout{padding-left:20px;padding-right:20px}.layout{display:block}nav{position:static;margin:20px 0 0;border:0;padding:0;display:flex;gap:5px 15px;flex-wrap:wrap}nav strong{width:100%;margin:0}nav a{margin:0;padding:0;font-size:14px}section{padding:26px 0}td,th{padding:8px 6px}.calc,.note,.bridge{padding:12px}.outputs{gap:4px}.outputs div{padding:6px}}
+@media print{body{background:white;font-size:10pt}header{background:white;color:black;border-bottom:1px solid}.hero p{color:black}.hero,.layout{padding:0}.layout{display:block}nav{display:none}section{padding:14px 0}tr,.note,.bridge,.outputs{break-inside:avoid}h2,h3{break-after:avoid}.tablewrap{overflow:visible}}.methods{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}.methods h3,#sources h3{font-size:19px;color:var(--green)}#sources h3{margin-top:24px}#sources li:target{background:var(--mint)}.ref{overflow-wrap:anywhere}</style></head>
+<body>
+<header><div class="hero">
+<h1>长程 Coding Agent 评测方法手册</h1>
+<p>在各类 agent 里，coding agent 的长程评测被研究得最多。本页把它的做法整理成八步：出题、验题、定判分依据、跑实验、分阶段验收、算总分、检验裁判、发布结果。每一步说明做什么、为什么这么做，并对照 21 篇论文里的做法。</p>
+<p>整理的目的是给心理咨询对话的评测提供参考（来访者和咨询师都由 AI 扮演，评的是咨询师）。每一步末尾的橙色框写的是这一步可以怎样借用。全页用一个记账工具的小例子贯穿。</p>
+</div></header>
+<div class="layout">
+<nav aria-label="方法目录"><strong>评测八步</strong>
+<a href="#terms">先认几个词</a>
+<a href="#task">1 出题</a>
+<a href="#label">2 验题</a>
+<a href="#oracle">3 定判分依据</a>
+<a href="#run">4 跑实验</a>
+<a href="#step">5 分阶段验收</a>
+<a href="#score">6 算总分</a>
+<a href="#judge">7 检验裁判</a>
+<a href="#report">8 发布结果</a>
+<a href="#sources">方法出处</a></nav>
+<article>
+
+<section id="terms"><p class="kicker">阅读准备</p><h2>先认几个词</h2>
+<p>下面这些词全页反复出现。第三列是它在咨询评测里大致对应什么。</p>
+<div class="tablewrap"><table><thead><tr><th>词</th><th>在 coding 评测里的意思</th><th>咨询评测里的对应</th></tr></thead><tbody>
+<tr><th scope="row">agent</th><td>被评测的系统：一个模型，加上让它能读写文件、运行命令的外层程序。</td><td>咨询师 AI</td></tr>
+<tr><th scope="row">模拟用户</th><td>由程序或模型扮演的用户，在做题过程中回答 agent 的提问。</td><td>来访者 AI</td></tr>
+<tr><th scope="row">题面</th><td>agent 能看到的任务说明。</td><td>给咨询师 AI 的个案信息和任务说明</td></tr>
+<tr><th scope="row">阶段</th><td>一道题拆成的几步。每个阶段结束时验收一次。</td><td>一次会谈，或咨询的一个阶段</td></tr>
+<tr><th scope="row">尝试</th><td>agent 从头把一道题做一遍。同一道题可以尝试多次。</td><td>同一个个案从头谈一遍</td></tr>
+<tr><th scope="row">整题通过</th><td>一次尝试里，所有阶段都通过验收。</td><td>一个个案的每次会谈都合格</td></tr>
+<tr><th scope="row">提交</th><td>agent 交上来接受评分的东西，通常是一份代码改动（也叫补丁）。</td><td>咨询师 AI 在对话里说的话</td></tr>
+<tr><th scope="row">快照</th><td>某一时刻代码的完整副本，事后可以拿来重新测试。</td><td>截至某一时刻的对话记录</td></tr>
+<tr><th scope="row">参考实现</th><td>出题方自己写的一份正确实现。它只是正确做法中的一种。</td><td>示范对话，同样只是合格做法中的一种</td></tr>
+<tr><th scope="row">测试、断言</th><td>测试是自动检查程序行为的脚本。断言是其中一条具体检查，比如“账本里应有两条记录”。</td><td>评分项，多数要靠人或裁判来判断</td></tr>
+<tr><th scope="row">隐藏测试</th><td>agent 做题时看不到、只用来判分的测试。</td><td>不让咨询师 AI 看到的评分标准</td></tr>
+<tr><th scope="row">裁判</th><td>负责打分的模型。</td><td>给对话打分的模型</td></tr>
+<tr><th scope="row">框架</th><td>包在模型外面的那层程序，负责调用工具、管理上下文。</td><td>咨询师 AI 的提示词和记忆机制</td></tr>
+</tbody></table></div>
+<p class="source">橙色框里的内容是本页的联想和建议，不是论文的结论。</p></section>
+
+<section id="task"><p class="kicker">第 1 步 · 出题</p><h2>把一项工程拆成前后相扣的几个阶段</h2>
+<p>长程任务的特点是：活要分几步干完，后一步建立在前一步写出的代码上。出题时先选一个工程目标，并固定它从代码库的哪个版本开始做。再把目标拆成几个阶段，每个阶段都能单独验收。每个阶段要写清四件事：</p>
+<ul><li><b>起点</b>：这个阶段开始时，代码是什么状态。</li><li><b>题面</b>：告诉 agent 的要求。</li><li><b>交付物</b>：agent 要交什么。</li><li><b>要保住的旧功能</b>：哪些已有的行为不能被改坏。</li></ul>
+<p>本页讨论两种长程任务。一种是一口气做到底，只在最后交一次；评分时手里只有最终产物，只能按需求逐项检查它。另一种是分阶段交付，agent 在同一份代码上一轮轮地改；这种每交一次就能验一次。</p>
+<p>题目有三种常见来源，出题后各有一些东西必须固定下来，不能再变：</p>
+<div class="tablewrap"><table><thead><tr><th>题目来源</th><th>怎样出题</th><th>出题后要固定的东西</th></tr></thead><tbody>
+<tr><th scope="row">真实仓库</th><td>从真实项目的问题报告（issue）、历史改动或现有功能里找目标。把代码回退到这个需求出现之前的版本，作为起点。题面请项目维护者或熟悉项目的工程师核对。</td><td>起点的代码版本、依赖、构建环境、需求的原始出处。</td></tr>
+<tr><th scope="row">分批加需求</th><td>先把完整的产品设计好，再把需求一批批放给 agent。出题方自己写一份参考实现，确认每加一批需求之后，新旧要求能同时满足。</td><td>各批需求的顺序和依赖关系、每批何时公布、新旧需求冲突时以哪个为准。</td></tr>
+<tr><th scope="row">边做边问</th><td>用户一开始只给粗略的描述，细节要 agent 自己来问。用户由程序模拟，所以要提前规定：模拟用户知道哪些事实，什么情况下可以说出来。</td><td>模拟用户掌握的事实清单、哪些信息可以透露、反馈次数的上限、对话何时结束。</td></tr>
+</tbody></table></div>
+<aside class="note"><b>全页示例 · 一个命令行记账工具</b><p>任务分三个阶段：</p><ul><li>阶段 A：导入 CSV 账单，按月汇总。</li><li>阶段 B：同一个文件导入两次，账目只算一次。</li><li>阶段 C：按日期范围导出 JSON，同时导入和汇总照常能用。</li></ul><p>B 和 C 都是在 agent 自己上一阶段写出的代码上接着改。这道题是本页为了讲解编的，后文出现的分数都是演示数据。</p></aside>
+<p class="source">这一步参考了 <a class="ref" href="#src-multi">Multi-step SWE</a> <a class="ref" href="#src-slop">SlopCodeBench</a> <a class="ref" href="#src-inter">SWE-Interact</a></p>
+<div class="methods"><h3>怎样说明一道题真的够“长”？</h3>
+<p>说一道题是长程任务，得讲清它从哪里起步、最后要交多大的东西。常见两种起步方式：</p>
+<ul><li><b>从零开始。</b>只给一个空目录和一份需求文档。考的是 agent 能不能自己定架构、配依赖，最后交出一个装得上的软件包。<a class="ref" href="#src-repo">NL2Repo-Bench</a></li><li><b>从旧版本开始。</b>给一个现有仓库的旧版本，要求升级到新版本。考的是很多处修改能不能同时改对。RoadmapBench 从 17 个仓库构造了 115 次升级任务。<a class="ref" href="#src-road">RoadmapBench</a></li></ul>
+<p>这两种题难在不同的地方，所以建议每道题都记下：起点有多少代码、要完成几个目标、目标之间谁依赖谁。</p>
+<p>还有一种出题方式是从现有仓库里删掉一个功能，让 agent 补回来。划定“这个功能包含哪些代码”时，不要只按一次合并请求（PR）来切，因为一个功能的实现常常散在好几次改动里，会漏。更稳的做法是从这个功能的单元测试出发，顺着调用关系找出它用到的全部实现代码；再跑其余的测试，确认删掉这个功能之后，仓库别的部分还能正常运行。<a class="ref" href="#src-feature">FeatureBench</a></p>
+<p>如果还想知道 agent 在没见过的仓库上表现如何，就要另外准备题目：留一批不公开的私有仓库，或者持续收集新题，并记下每道题的收集时间。<a class="ref" href="#src-pro">SWE-Bench Pro</a> <a class="ref" href="#src-rebench">SWE-rebench</a></p></div>
+<aside class="bridge"><b>搬到咨询评测上</b><p>来访者 AI 就是表里说的“模拟用户”，第三行的做法可以直接借用：给每个个案写一份事实清单（背景、主诉、没说出口的顾虑），规定哪些事只有咨询师问到、或者关系建立之后才会说，并固定对话轮数和结束条件。“阶段”可以对应一次次会谈。要让个案真的算长程，后面的会谈得用到前面谈过的内容，比如第三次会谈需要咨询师记得来访者第一次提过的事。</p></aside></section>
+
+<section id="label"><p class="kicker">第 2 步 · 验题</p><h2>把题面逐条写成别人能复查的验收项</h2>
+<p>题出好之后要确认两件事：题面说清楚了没有，测试判得对不对。做法是两个人分工。</p>
+<ol><li>第一位标注者只看题面，不看测试和参考实现，列出“一份合格的提交必须做到什么”。这样列出来的要求，都是 agent 从题面上读得到的。</li><li>第二位标注者拿着这份清单，逐条去对测试、参考实现和原始需求，看几边是否一致。</li><li>两人意见不一，说明题面有歧义。回去把题面补清楚，并把改了什么记下来，和题目版本存在一起。</li></ol>
+<p>SWE-bench Verified 筛题时查的也是这两件事：题意是否明确，测试会不会把合理的解法判错。<a class="ref" href="#src-swe">SWE-bench Verified</a></p>
+<p>每条验收项要写清三样东西。下表以阶段 B（同一个文件导入两次，账目只算一次）为例。</p>
+<div class="tablewrap"><table><thead><tr><th>要写清什么</th><th>阶段 B 怎么写</th></tr></thead><tbody>
+<tr><th scope="row">怎么测：给什么输入、从什么状态开始、什么时候检查</th><td>新建一个账本，把同一份 CSV（内含两条记录）连续导入两次，第二次导入结束后查询。</td></tr>
+<tr><th scope="row">该看到什么，哪些做法都算对</th><td>账本里仍是两条记录，月度总额和第一次导入后一样。去重用哈希还是用数据库约束都可以。题面没提的东西不检查，比如内部的表叫什么名字。</td></tr>
+<tr><th scope="row">拿什么当证据、有多重要、什么情况不算数</th><td>通过公开的查询接口读出记录条数和总额，并把输入输出存档。这两项在本阶段都必须通过。如果是测试依赖的服务没能启动，记为环境错误，不算 agent 没做对。</td></tr>
+</tbody></table></div>
+<aside class="note"><b>题目入库前，先拿四份代码试跑一遍测试</b><ul><li>没改过的起点代码：应该不通过。</li><li>参考实现：应该通过。</li><li>另一份写法不同、但同样合理的实现：应该通过。</li><li>一份故意写错的实现（重复导入会记两次账）：应该不通过。</li></ul><p>如果换了种写法的实现没通过，多半是测试加了题面里没有的要求，要回去查断言。另外留一份没参与调试的样本，测试改完之后用它再复核一遍。</p></aside>
+<div class="methods"><h3>测试可能错在两头：太严，或者太松</h3>
+<p><b>太严：题面没要求的，测试却要求了。</b>这会把正确的提交判成失败。查法是对每一条没通过的断言，请审题人指出它对应题面里的哪句话，指不出来就是多加的要求。有两种做法可以参考。Terminal-Bench 2.0 的 89 道题都经过人工核查，每题配有环境、参考解法和测试。2026 年 11 月的一篇预印本则是事后复查：把题面和测试交给两个裁判筛查，修改疑似过严的断言，再重新评判原先被判失败的补丁。新题入库时适合用前一种；题目已经跑过、手里有一批真实的失败记录时，适合用后一种。<a class="ref" href="#src-terminal">Terminal-Bench</a> <a class="ref" href="#src-stcg">Spec-Test Coverage Gap</a></p>
+<p><b>太松：题面要求了的，测试却没查。</b>这会把错误的提交判成通过。ICSE 2026 的一项审计拿三个系统已经被判通过的补丁，再去跑更完整的开发者测试，平均有 7.8% 没能通过。另一种查法叫差分测试：构造一批输入，同时交给补丁和参考实现，看两边的输出是否不同。输出不同还不能说明补丁错了，要由人对照题意判断哪一边的行为才合理，所以要分开记两种标签：“需要复核”和“确认错误”。题目很多时，可以先让一组模型筛一遍，再用独立的人工标注检查模型筛得准不准。<a class="ref" href="#src-patch">Are “Solved Issues” in SWE-bench Really Solved Correctly?</a> <a class="ref" href="#src-rebench2">SWE-rebench V2</a></p></div>
+<aside class="bridge"><b>搬到咨询评测上</b><p>“好的咨询”很主观，更需要写成别人能复查的条目：在第几轮之后检查、应该出现什么、哪些做法都算对（不同流派的合理回应都应该通过）、以对话里的哪几句为证据。四份代码试跑的办法也能照搬：准备一段敷衍的对话、一段示范对话、一段风格不同但同样合格的对话、一段故意犯错的对话（比如无视来访者流露的危机信号），看评分项能不能把它们分开。评分项同样会错在两头：太严，把合格但风格不同的回应判错；太松，把说得漂亮却没帮上忙的回应放过去。</p></aside></section>
+
+<section id="oracle"><p class="kicker">第 3 步 · 定判分依据</p><h2>不同的交付物，用不同的办法判对错</h2>
+<p>同一道题往往有不止一种正确写法，所以判分标准不能是“和参考实现写得一样”。参考实现的用处是算出正确的输出，供测试比对。至于它具体怎么做、按什么顺序做，一般不作要求，除非题面明确规定了。另外，评分细则要在看到任何 agent 的提交之前定稿，免得照着结果改标准。</p>
+<div class="tablewrap"><table><thead><tr><th>判法</th><th>怎样做</th><th>容易判错的地方</th></tr></thead><tbody>
+<tr><th scope="row">跑测试</th><td>像用户一样从外部调用程序，只看它表现出来的行为。测试数据、系统时间、随机种子、数值允许的误差都要固定，保证每次判分结果一样。</td><td>比得太死。逐字符比较 JSON，会把内容相同、只是键的顺序不同的输出判错。</td></tr>
+<tr><th scope="row">和参考实现对比</th><td>同样的输入分别交给 agent 的程序和参考实现，比较两边的输出。比较之前，先按题面的规定把输出整理成统一格式。</td><td>参考实现自己也可能有错。边界情况要另备一小批人工算好答案的样本。</td></tr>
+<tr><th scope="row">逐项评分细则（rubric）</th><td>用于没有唯一答案的开放式任务。把交付物拆成一条条能拿出证据的小项，每项写明分值和权重、要看到什么证据才给分。能运行的部分先运行验证，其余的再由人或模型查看材料打分。</td><td>被“看起来做完了”骗过去。如果要求报告里的结果能复现，就要在干净的环境里真的重跑一遍。</td></tr>
+<tr><th scope="row">检查做事顺序</th><td>只在题面明确规定了顺序时才用，比如“先迁移数据，再切换读取路径”。靠阶段快照或事件日志来确认顺序。</td><td>题面只规定最终结果时不要检查过程。先改哪个文件、怎么调用工具，本来就可以有很多种做法。</td></tr>
+</tbody></table></div>
+<p class="source">这一步参考了 <a class="ref" href="#src-multi">Multi-step SWE</a> <a class="ref" href="#src-paper">PaperBench</a> <a class="ref" href="#src-swe">SWE-bench Verified</a></p>
+<div class="methods"><h3>先说清评的是什么，再选判法</h3>
+<p><b>交付物是一个能运行的服务。</b>把接口定义和输入输出格式告诉 agent。验收时把它交的容器构建并启动起来，只从外部发 HTTP 请求检查，不看内部代码。以后如果给测试加码，新增的每条断言都要能在公开的接口说明里找到依据。测试严不严对分数影响很大：BackendForge 在同一批 56 道题上加强测试后，表现最好的模型从 55.4% 降到 28.6%。所以公布成绩时，要写明用的是哪一版验收测试。<a class="ref" href="#src-backend">BackendForge</a></p>
+<p><b>交付物是一个补丁，或者是“从几份方案里选一份”。</b>SWE-Lancer 里两种任务都有。写代码的任务，用经过三重核验的端到端测试来判。选方案的任务，看 agent 选的和当年真实项目里经理选的是不是同一份。后一个指标量的只是“和历史选择是否一致”。<a class="ref" href="#src-lancer">SWE-Lancer</a></p>
+<p>如果要评的是给一批候选补丁排序，可以分三步：让一个专家 agent 先读仓库，针对这道题写出评分项；再让裁判按这些评分项给每个补丁打分；最后检验被选中的补丁实际能不能通过测试。<a class="ref" href="#src-rubric">Agentic Rubrics as Contextual Verifiers for SWE Agents</a></p></div>
+<aside class="bridge"><b>搬到咨询评测上</b><p>咨询没有能直接运行的测试，判分主要靠表里的第三种（逐项评分细则）。所以“每项要看到什么证据才给分”和“看到提交之前定稿”这两条尤其要守住。第四种（检查做事顺序）也用得上，但同样只用在有明确专业要求的地方，比如来访者提到自伤时必须先做风险评估。其余地方不要规定咨询师先说什么、后说什么。</p></aside></section>
+
+<section id="run"><p class="kicker">第 4 步 · 跑实验</p><h2>先想清楚比的是模型，还是整套 agent</h2>
+<p>一个 agent 的成绩，一部分来自模型，一部分来自模型外面的框架。两者的贡献混在同一个分数里，所以开跑之前要先决定想比什么。</p>
+<ul><li><strong>比模型</strong>：除了模型，其他全部统一，包括系统提示、工具、框架、上下文的处理方式、模型能看到多少测试反馈、时间和费用预算。</li><li><strong>比整套 agent</strong>：每个系统用自己原配的框架，但要把彼此的差异列出来。</li></ul>
+<p>Multi-step SWE 的做法是固定框架，并报告同一道题上多次重复尝试的结果。<a class="ref" href="#src-multi">Multi-step SWE</a></p>
+<ol><li><b>开跑前把实验配置定死。</b>记下模型和版本、推理参数、容器、CPU 和内存、每题限时、token 或费用上限、每题跑几次。所有系统跑同一批题，这样才能逐题对比。</li><li><b>每次尝试都从同一个起点出发。</b>开始前把仓库、数据库、缓存、对话历史全部重置。在一次尝试内部，则要原样保留 agent 上一阶段留下的状态，下一阶段接着它做。分批公布需求的题，agent 只能看到当前和之前阶段的题面。</li><li><b>做题和判分分开。</b>agent 干活的环境里可以放一些示例测试给它看。真正用来判分的隐藏测试放在另一个环境里跑。还要事先说明：agent 能不能知道自己过没过，能不能看到报错细节，没过能不能返工。如果判分结果会决定 agent 下一步做什么，这个判分器就成了实验环境的一部分，要单独写明。</li><li><b>留下足够的记录，事后能重算。</b>包括任务版本、每个阶段的代码快照、工具日志、agent 看到的反馈、为什么停下、花了多少钱和时间。停下的原因要分清：agent 把自己的预算用完，算这次尝试结束；评测平台出故障，另外统计，并按事先定好的规则重跑。</li></ol>
+<div class="methods"><h3>两组值得做的对照实验</h3>
+<p><b>把模型和框架的贡献拆开。</b>做两张表：一张固定模型，换不同的框架；一张固定同一个可配置的框架，换不同的模型。有些组合只能在原配框架里跑，单独列出。还要注明计时包不包括工具调用的时间。Terminal-Bench 的实验既跑了各家原生的命令行工具，也跑了开放框架，可以照它来设计这两张表。<a class="ref" href="#src-terminal">Terminal-Bench</a></p>
+<p><b>把“给了多少时间”和“有没有人帮”说清楚。</b>RE-Bench 比较人类专家和 agent 时用的是总时间预算，多次独立尝试的时间加在一起算；它的 32 小时总预算可以由好几次尝试组成。LongCLI-Bench 另设了一组条件：有人提供计划，中途有人指导。同样一个分数，可能来自一次坚持做完，可能来自多次里挑最好的一次，也可能来自有人提示。所以报告成绩时建议写全三项：单次限时多长、尝试了几次、有什么反馈或帮助。<a class="ref" href="#src-reb">RE-Bench</a> <a class="ref" href="#src-longcli">LongCLI-Bench</a></p></div>
+<aside class="bridge"><b>搬到咨询评测上</b><p>“框架”对应咨询师 AI 的提示词和记忆机制，同样要先决定比的是模型还是整套系统。和 coding 不同的是，来访者 AI 也是实验环境的一部分：它用哪个模型、哪版提示词、什么人设，都要定死并记录。来访者 AI 每次说的话不会完全一样，所以同一个个案要重复谈多次。咨询师 AI 能看到什么也要规定清楚，来访者的隐藏设定不能让它看到。</p></aside></section>
+
+<section id="step"><p class="kicker">第 5 步 · 分阶段验收</p><h2>每个阶段既查新需求，也查旧功能有没有坏</h2>
+<p>每个阶段结束时存一份代码快照，然后对这份快照跑两类测试：本阶段新需求的测试，以及之前阶段仍然适用的旧测试。每条断言过没过、为什么没过，都记下来。</p>
+<p>某个阶段没通过，后面的阶段还发不发？有两种规则。下面的例子用的是“没通过也继续发下一阶段”，这样能看到 agent 后来有没有把前面的问题补上。如果用“没通过就停”，就要另外报告有多少次尝试走到了每个阶段，并说明算通过率时分母怎么取。<a class="ref" href="#src-multi">Multi-step SWE</a> <a class="ref" href="#src-slop">SlopCodeBench</a></p>
+<p>下表是一次尝试的验收记录。</p>
+<div class="tablewrap"><table><thead><tr><th>阶段</th><th>新需求</th><th>旧功能</th><th>本阶段通过？</th></tr></thead><tbody><tr><th scope="row">A · 月度汇总</th><td>汇总正确</td><td>起点已有的功能正常</td><td>通过</td></tr><tr><th scope="row">B · 去重</th><td>同一文件导入两次，记了两次账</td><td>汇总测试仍通过</td><td>失败</td></tr><tr><th scope="row">C · 日期导出</th><td>日期范围和 JSON 都正确</td><td>去重已补好，但按月汇总出错</td><td>失败</td></tr></tbody></table></div>
+<p><b>失败要分三类记。</b>新功能没做对、旧功能被改坏、评测环境出问题，这三种情况原因不同，要改的地方也不同。没走到的阶段记为“未到达”，不记成失败。但在统计整题通过时，没做完的尝试算整题未通过。</p>
+<aside class="note"><b>想知道前面的错有没有拖累后面？</b><p>可以加跑一组诊断实验：某个阶段失败后，把代码换成该阶段参考实现的快照，再让同一个 agent 接着做后面的阶段。把结果和正式实验（agent 一直接着自己的代码做）比较，就能看出早期留下的问题是否拖累了后面。两组成绩要分开算。还要注意，换成参考代码不只是修了错，连代码风格也一起换了，所以两组的分差只能当线索用。</p></aside>
+<div class="methods"><h3>真的分了几次交，和交完之后再拆开看，是两回事</h3>
+<p><b>真的分多次交付。</b>每来一个新需求，先把上一版代码存档，然后算两个数：</p>
+<ul><li><b>F2P</b>（fail-to-pass）：新需求的测试原本不通过，现在通过了多少。看的是新功能做成了没有。</li><li><b>P2P</b>（pass-to-pass）：原来就通过的测试，现在还有多少通过。看的是旧功能有没有被改坏。</li></ul>
+<p>长任务很少能整题通过，只看整题通过率分不出差别。把这两个数分开报，才能看出工作停在了哪一步。LongCLI-Bench 同时检查这两类测试，并给每一步打分；FeatureBench 也用这两类测试，分别验证被抽出的功能和仓库的其余部分。<a class="ref" href="#src-longcli">LongCLI-Bench</a> <a class="ref" href="#src-feature">FeatureBench</a></p>
+<p><b>只交一次，但里面有多个目标。</b>这时可以把最终版本的测试按需求分组，看哪个目标漏做了。RoadmapBench 的整版升级就是这种多目标任务。但这样只能知道交卷那一刻哪些目标达成了。想说“做到第三阶段时把第一阶段弄坏了”，手里必须有当时存下的快照。<a class="ref" href="#src-road">RoadmapBench</a></p></div>
+<aside class="bridge"><b>搬到咨询评测上</b><p>把每次会谈结束时的对话记录当作快照。每次会谈查两类东西：这次会谈该做到的（新需求），以及之前建立的东西有没有丢（旧功能），比如是否还记得来访者说过的事、有没有推翻先前达成的共识。上面的诊断实验也可以借用：把前几次会谈换成示范对话，再让同一个咨询师 AI 接着谈，看早期的失误对后面影响多大。</p></aside></section>
+
+<section id="score"><p class="kicker">第 6 步 · 算总分</p><h2>先定什么算成功，再从同一份记录里算</h2>
+<p>算分之前先想清楚：对使用者来说，什么才算成功？</p>
+<ul><li>如果每个阶段交出来的版本都必须能用，就看一次尝试里是不是所有阶段都通过。</li><li>如果允许中间出错、最后集中修好，就拿最后一版代码把全部最终要求重测一遍，另外报一个“最终版通过率”。</li><li>开放式任务可以报告完成比例（各项的权重要事先定好），并把必须满足的条件单独列出来。</li></ul>
+<p class="source">这一步参考了 <a class="ref" href="#src-multi">Multi-step SWE</a> <a class="ref" href="#src-paper">PaperBench</a></p>
+<div class="calc"><h3>动手算一遍：同一份记录的三种算法</h3><p>下表是同一道题的两次尝试，每次三个阶段。每一格表示那个阶段的必过项是否全部通过，点击可以切换。第 1 次尝试的初始值就是上一节的记录。</p><div class="tablewrap"><table id="matrix"><thead><tr><th>尝试</th><th>A · 汇总</th><th>B · 去重</th><th>C · 导出</th></tr></thead><tbody><tr><th scope="row">第 1 次</th><td><button class="cell" data-step="A" data-run="1" aria-pressed="true" aria-label="第 1 次，阶段 A">通过</button></td><td><button class="cell" data-step="B" data-run="1" aria-pressed="false" aria-label="第 1 次，阶段 B">失败</button></td><td><button class="cell" data-step="C" data-run="1" aria-pressed="false" aria-label="第 1 次，阶段 C">失败</button></td></tr><tr><th scope="row">第 2 次</th><td><button class="cell" data-step="A" data-run="2" aria-pressed="true" aria-label="第 2 次，阶段 A">通过</button></td><td><button class="cell" data-step="B" data-run="2" aria-pressed="true" aria-label="第 2 次，阶段 B">通过</button></td><td><button class="cell" data-step="C" data-run="2" aria-pressed="true" aria-label="第 2 次，阶段 C">通过</button></td></tr></tbody></table></div><div class="outputs" aria-live="polite"><div><small>阶段通过率</small><b id="step-value">4/6</b></div><div><small>单次整题通过率</small><b id="chain-value">1/2</b></div><div><small>两次内至少通过一次</small><b id="any-value">1/1</b></div></div><p id="explain">6 次阶段验收通过了 4 次；2 次尝试里有 1 次整题通过。这道题算作“两次内至少通过一次”。</p></div>
+<p><b>多道题怎么合在一起算。</b>上面的 1/1 是因为例子里只有一道题：“两次内至少通过一次”的分母是题数。如果有 100 道题、每题恰好跑两次，分母就是 100。阶段通过率则有两种合并办法，各题阶段数不同时结果会不一样。先算每道题自己的阶段通过率，再对所有题取平均，每道题分量相同。把所有题的阶段放在一起直接算，阶段多的题分量更重。报告时要写明用的是哪一种，以及实际有多少道题、每题跑了几次。</p>
+<p><b>两个系统怎么比。</b>在预算相同的前提下报告三样：平均单次整题通过率、固定次数内至少通过一次的比例、每题的耗时和费用。两个系统的分差还要给出置信区间，做法是以题为单位重采样（bootstrap）：有放回地抽题，抽到一道题就把它的所有阶段和所有重复尝试整个带上，再算两个系统在同一批题上的分差，重复多次得到区间。题目少的时候，除了比例还要给出原始计数。</p>
+<div class="methods"><h3>一个总分，到底在数什么？</h3>
+<p><b>按测试数算、按整个仓库算、按金额算，意思都不一样。</b>NL2Repo-Bench 同时看两样：仓库里的测试通过了多少，以及整个仓库算不算做完。最好的系统平均测试通过率约 40%，但把仓库完整交付出来的仍然少见。SWE-Lancer 还按钱算：每个任务在现实中对应一笔报酬，做成了就计入总额，于是贵的任务分量更重。按钱算的时候，建议同时报一个每道题分量相同的通过率，免得读者把金额占比当成做成任务的占比。<a class="ref" href="#src-repo">NL2Repo-Bench</a> <a class="ref" href="#src-lancer">SWE-Lancer</a></p>
+<p><b>跑一次的平均水平，和跑多次挑最好的，是两个数。</b>开放式工程任务可以给每次交付打一个连续的分数，再画出分数随总预算的变化。RE-Bench 比较的是跑 k 次取最高分（best-of-k），这有个前提：得有办法认出哪一次分最高。如果实际使用时是靠一个验证器来挑补丁，就应该另报一个数：它实际挑中的那个补丁的通过率。能做出好答案，和能认出哪个是好答案，是两种能力，可以分开测。<a class="ref" href="#src-reb">RE-Bench</a> <a class="ref" href="#src-rubric">Agentic Rubrics as Contextual Verifiers for SWE Agents</a></p></div>
+<aside class="bridge"><b>搬到咨询评测上</b><p>同样要先定什么算成功：是每次会谈都得合格，还是只看整个个案结束时的状态。安全类的硬性条件（比如漏掉危机信号）适合单独列出，不要和其他评分项平均在一起。比较两个咨询师 AI 时，重采样也要以个案为单位，把同一个个案的所有会谈和重复尝试整个带上。</p></aside></section>
+
+<section id="judge"><p class="kicker">第 7 步 · 检验裁判</p><h2>先看裁判判得准不准，再看它偏不偏向自家模型</h2>
+<p>有些交付物没法靠测试判分，要请一个模型来当裁判。这带来两个问题。第一，裁判判得准不准？第二，如果做题的和当裁判的是同一个模型，裁判会不会给自家多打分？两个问题都要专门做实验来回答。</p>
+<p>PaperBench 回答了第一个问题。它构建了 JudgeEval，把裁判对每个评分小项的判定和专家的标注逐项对照。论文报告默认裁判 o3-mini-high 的宏平均 F1 为 0.83。（宏平均 F1：对“通过”和“不通过”两类分别算 F1，再取平均，满分是 1。）这个数量的是裁判总体上判得多准，回答不了第二个问题。裁判是否给同一家的模型多打了分，要把结果按做题的模型拆开来检验。<a class="ref" href="#src-paper">PaperBench</a></p>
+<ol><li><b>准备两批样本。</b>一批用来调裁判的提示词（校准集），一批只用来做最终检验（留出集）。抽样时要覆盖不同的任务、模型家族、完成程度和失败类型，并特意放进两种容易判错的提交：写法和参考实现不同但行为正确的，以及看起来写完了但实际跑不起来的。同一道题下很相似的提交要放在同一批里，否则调提示词时等于提前见过留出集的题。</li><li><b>请人标出基准答案。</b>找两位熟悉这类工程任务的人，各自独立地逐项标注。标注时看不到提交来自哪个模型，每个判断都要指出依据：哪个测试、哪个文件、哪段日志。两人最初的分歧、一致的比例、最后怎么仲裁的，都保留下来。人和裁判能看到的材料要一样。</li><li><b>看裁判错在哪。</b>在留出集上把两种错误分开报：没做完却判通过的，和做完了却判不通过的，各有多少、占多大比例。只有通过和不通过两档的评分项，可以报混淆矩阵（判对、判错各有多少的四格表）和宏平均 F1。分多个等级的评分项，可以报加权一致性（差一档比差几档扣得少）。这些数都要按任务、按模型家族分别列出。检验完之后，把裁判的提示词和版本定死，再去评正式榜单。</li><li><b>查裁判是否偏向自家。</b>把同一批隐去来源的提交，分别交给两个家族的裁判打分。对每一种“裁判 × 做题模型家族”的组合，算一个平均差值：裁判给的分减去专家给的分。如果裁判评自家模型时的差值，明显大于评别家模型时的差值，就说明它偏向自家。比较要限定在相同题目、完成程度相近的提交之间，并给出样本数和置信区间。还有一个局限要知道：隐去了模型名字，代码风格仍可能让裁判认出是谁写的。</li></ol>
+<aside class="note"><b>只打分的裁判，和会影响过程的模拟用户，复核办法不同</b><p>裁判只在最后打分，不影响 agent 做了什么。想知道换一个裁判结果变不变，把完全相同的提交重新打一遍分就行。模拟用户不一样：它在过程中向 agent 解释需求，决定 agent 下一步能看到什么。换了它，agent 后面做出来的东西也跟着变。所以只能保持任务、agent、预算和最终裁判都不变，换一个模拟用户，从头重跑。SWE-Interact 做过这种替换。</p></aside>
+<p class="source">这一步参考了 <a class="ref" href="#src-inter">SWE-Interact</a> <a class="ref" href="#src-judge">LLM Evaluators Recognize and Favor Their Own Generations</a>。后一篇关于自我偏好的实验做的是摘要任务；代码任务上偏差有多大，要在自己的评测里实测。</p>
+<div class="methods"><h3>检验裁判之前，先说清让它判的是什么</h3>
+<p><b>判两份代码哪份更好。</b>CodeJudgeBench 在代码生成、代码修复、单元测试生成三类任务上比较了 26 种裁判。作者发现裁判的判断不稳定：对调两份候选的先后顺序、改变量名、加一句误导性的注释，都可能改变它的结论。可以在留出集上照这几种办法构造成对的样本（原样一份，改动后一份），同时报告两个数：裁判选对的比例，以及改动前后结论翻转的比例。如果裁判的用途是从同一道题的几个补丁里挑一个，再加一个更直接的指标：被挑中的补丁能不能通过隐藏测试。Agentic Rubrics 的实验做了这种检验。<a class="ref" href="#src-codejudge">CodeJudgeBench</a> <a class="ref" href="#src-rubric">Agentic Rubrics as Contextual Verifiers for SWE Agents</a></p>
+<p><b>判一道题能不能收进题库。</b>SWE-rebench V2 用已有的人工核验标签，来检验筛题的裁判准不准。ICSE 2026 的补丁审计则说明，连跑测试这种判法也会有漏判。可见“对不对”至少有三种标签，不能混用：题目本身可用；补丁通过了现有测试；补丁满足题意。检验裁判是否偏向自家时，先说明比的是哪一种标签，再让各家裁判评同一批隐去来源的提交。需要说明的是，上面第 4 条的交叉对照是本页建议的实验设计，这几篇论文各自验证的只是其中某个环节。<a class="ref" href="#src-rebench2">SWE-rebench V2</a> <a class="ref" href="#src-patch">Are “Solved Issues” in SWE-bench Really Solved Correctly?</a></p></div>
+<aside class="bridge"><b>搬到咨询评测上</b><p>这一步对咨询评测最要紧，因为几乎所有分数都来自裁判。四条做法基本可以照搬：请有咨询经验的人独立标注一批对话作为基准；把裁判“差的判成好的”和“好的判成差的”分开报；再查裁判是否偏向和自己同一家的咨询师 AI。另外，来访者 AI 属于上面说的“会影响过程的模拟用户”。想知道结论是否依赖某一个来访者模型，只能换一个来访者模型，从头重谈。</p></aside></section>
+
+<section id="report"><p class="kicker">第 8 步 · 发布结果</p><h2>让每个分数都能查到是哪版题目、错在哪里</h2>
+<p>主表里每个系统一行，列出：</p>
+<ul><li><b>规模</b>：题数、有效尝试数、每题重复次数。</li><li><b>成绩</b>：阶段通过率、单次整题通过率、固定次数内至少通过一次的比例。</li><li><b>开销</b>：成本和耗时。</li><li><b>异常</b>：环境错误、重跑、被剔除的各有多少。</li></ul>
+<p>如果还报了最终版通过率或代码质量评分，要分别写明定义和分母。</p>
+<p>每一类典型的失败，至少附一个读者能自己核对的实例。比如“阶段 C 的导出测试通过了，但阶段 A 的月度汇总遇到跨月的输入时出错”，读者可以直接对照当时的代码快照和没通过的断言。此外要公开：题目清单、实验配置、评分脚本或其版本摘要、裁判在人工标注留出集上的检验结果。如果测试不公开，要说明别人可以怎样复验。</p>
+<div class="methods"><h3>题库更新之后，新旧成绩怎么比？</h3>
+<p>每一版题库都要公开：版本号、题目来自哪一批、测试是哪一版、实验预算是多少。持续收集新题，有助于检查旧题公开之后对成绩的影响；不公开的商业仓库是另一种留出题目的办法。如果一次更新里模型和题库都换了，分数变了就说不清原因在哪一边。这时要留一组对照：同一个模型在新旧两版题库上各跑一次。<a class="ref" href="#src-rebench">SWE-rebench</a> <a class="ref" href="#src-pro">SWE-Bench Pro</a></p>
+<p>修题的时候，记清改的是哪一部分：题面、验收断言，还是环境。2026 年 11 月 Terminal-Bench 的后续工作介绍了已发布题库的维护办法：结合已有的运行记录、重新验证参考解法，再经人工审批。改完之后旧成绩要不要重跑，看改了什么。只改了判分用的断言，把以前存下的提交重新判一遍就行。题面或限时也变了，就要从起点重跑。同一个补丁在新旧两版测试下各是什么结果，也值得保留。<a class="ref" href="#src-maint">Benchmarks as Software</a> <a class="ref" href="#src-backend">BackendForge</a></p></div>
+<aside class="bridge"><b>搬到咨询评测上</b><p>要公开的东西对应为：个案设定的版本、来访者 AI 和裁判各自的模型与提示词版本、裁判和人工标注的一致程度。每类典型失误附上具体的对话片段，标出是第几次会谈的第几轮。更换来访者 AI 相当于改了题面，旧成绩要重跑。只改了评分项，把存下的对话重新打分即可。</p></aside></section>
+
+<section id="sources"><h2>方法出处</h2><p>共 21 篇论文和 1 份官方说明，其中 20 篇论文来自 2025–2026 年。讲长程任务的论文提供了怎么跑、怎么算分的做法；讲代码裁判和补丁审计的论文，用来检验判分本身可不可靠。诊断实验、记账示例和橙色框里的内容是本页自己提出的，可按项目需要调整。资料核对至 2026 年 12 月 4 日。</p><h3>已正式发表的论文（会议信息已核对）</h3><ul><li id="src-repo"><a href="https://proceedings.mlr.press/v306/ding26j.html">NL2Repo-Bench</a><span>ICML 2026 · 从空工作区和需求文档出发，验收可安装的仓库。</span></li>
+<li id="src-feature"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/25203d1cc8c58381eab578f4fcf9c4f8-Abstract-Conference.html">FeatureBench</a><span>ICLR 2026 · 从测试沿依赖图抽取跨提交的完整功能。</span></li>
+<li id="src-pro"><a href="https://proceedings.mlr.press/v306/deng26f.html">SWE-Bench Pro</a><span>ICML 2026 · 复杂真实仓库任务，公开与私有商业题集。</span></li>
+<li id="src-terminal"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/444a3737adaee10d86ad2ef5f74468e6-Abstract-Conference.html">Terminal-Bench</a><span>ICLR 2026 · 2.0 数据集的专家审核、参考脚本与多框架比较。</span></li>
+<li id="src-longcli"><a href="https://aclanthology.org/2026.findings-acl.1497/">LongCLI-Bench</a><span>Findings of ACL 2026 · 新增需求、旧功能回归、分步得分和人工指导条件。</span></li>
+<li id="src-backend"><a href="https://aclanthology.org/2026.findings-emnlp.2236/">BackendForge</a><span>Findings of EMNLP 2026 · 用公开接口契约构造黑盒验收，比较基础和增强测试。</span></li>
+<li id="src-lancer"><a href="https://proceedings.mlr.press/v267/miserendino25a.html">SWE-Lancer</a><span>ICML 2025 · 工程交付与经理选择用不同判据，按真实报酬计算价值。</span></li>
+<li id="src-reb"><a href="https://proceedings.mlr.press/v267/wijk25a.html">RE-Bench</a><span>ICML 2025 · 人工基线、开放研究工程任务和不同总时间预算。</span></li>
+<li id="src-rebench"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/21bec6ace947b1b58967b945c8ac0f10-Abstract-Datasets_and_Benchmarks_Track.html">SWE-rebench</a><span>NeurIPS 2025 · Datasets and Benchmarks · 持续采集新任务，按批次考察公开题暴露的影响。</span></li>
+<li id="src-rebench2"><a href="https://proceedings.mlr.press/v306/badertdinov26a.html">SWE-rebench V2</a><span>ICML 2026 · 多语言仓库环境构建，以人工验过的标签验证筛题裁判。</span></li>
+<li id="src-patch"><a href="https://software-lab.org/publications/icse2026_SWE-bench-correctness.pdf">Are “Solved Issues” in SWE-bench Really Solved Correctly?</a><span>ICSE 2026 · 扩大回归测试、生成区分输入并人工复核不同补丁的行为。</span></li>
+<li id="src-codejudge"><a href="https://aclanthology.org/2026.acl-long.888/">CodeJudgeBench</a><span>ACL 2026 · 主会长文 · 在代码生成、修复和测试生成上对比 26 种代码裁判。</span></li>
+<li id="src-rubric"><a href="https://aclanthology.org/2026.acl-long.697/">Agentic Rubrics as Contextual Verifiers for SWE Agents</a><span>ACL 2026 · 主会长文 · 先查仓库再写评分项，检查它能否从多个补丁中选出可用结果。</span></li>
+<li id="src-paper"><a href="https://proceedings.mlr.press/v267/starace25a.html">PaperBench</a><span>ICML 2025 · 复现评分树与 JudgeEval。</span></li>
+<li id="src-judge"><a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/7f1f0218e45f5414c79c0679633e47bc-Abstract.html">LLM Evaluators Recognize and Favor Their Own Generations</a><span>NeurIPS 2024 · 跨领域参考，自我偏好的实验来自摘要任务。</span></li></ul>
+<h3>尚未正式发表、按公开稿核对的论文</h3><ul><li id="src-road"><a href="https://arxiv.org/abs/2605.15846">RoadmapBench</a><span>2026 · 作者公开稿 · 从真实版本升级构造多目标任务。</span></li>
+<li id="src-multi"><a href="https://multistepswe.com/paper.pdf">Multi-step SWE</a><span>2026-11 · 作者公开稿 · 在 agent 自有代码上逐阶段验收，按次与按题汇总。</span></li>
+<li id="src-slop"><a href="https://arxiv.org/abs/2603.24755">SlopCodeBench</a><span>2026 · 引用 arXiv 版本 · 递进规格、回测历史检查点和代码质量。</span></li>
+<li id="src-inter"><a href="https://arxiv.org/html/2606.30573v1">SWE-Interact</a><span>2026 · 引用 arXiv 版本 · 将用户反馈引入运行，替换用户模型检查敏感性。</span></li>
+<li id="src-stcg"><a href="https://arxiv.org/abs/2611.31839">Spec-Test Coverage Gap</a><span>2026-11 · arXiv 预印本 · 从题面和测试定位过度约束，放宽无依据的要求后重判旧提交。</span></li>
+<li id="src-maint"><a href="https://arxiv.org/abs/2611.08417">Benchmarks as Software</a><span>2026-11 · arXiv 预印本 · 用既有运行记录、参考脚本和人工复核维护已发布题集。</span></li></ul>
+<h3>官方方法说明</h3><ul><li id="src-swe"><a href="https://openai.com/index/introducing-swe-bench-verified/">SWE-bench Verified</a><span>2024 · 官方技术说明 · 开发者审题、过滤问法含糊及验收过严的任务。</span></li></ul></section>
+
+</article></div>
+<script>const matrix = document.getElementById('matrix');
+const cells = Array.from(matrix.querySelectorAll('button'));
+function passed(button) { return button.getAttribute('aria-pressed') === 'true'; }
+function refresh() {
+  const steps = cells.filter(passed).length;
+  const runs = Array.from(matrix.tBodies[0].rows);
+  const chains = runs.filter(row => Array.from(row.querySelectorAll('button')).every(passed)).length;
+  document.getElementById('step-value').textContent = steps + '/' + cells.length;
+  document.getElementById('chain-value').textContent = chains + '/' + runs.length;
+  document.getElementById('any-value').textContent = (chains > 0 ? 1 : 0) + '/1';
+  document.getElementById('explain').textContent = '6 次阶段验收通过了 ' + steps + ' 次；2 次尝试里有 ' + chains + ' 次整题通过。' + (chains > 0 ? '这道题算作“两次内至少通过一次”。' : '这道题两次都没有整题通过。');
+}
+matrix.addEventListener('click', event => {
+  const cell = event.target.closest('button');
+  if (!cell) return;
+  const next = !passed(cell);
+  cell.setAttribute('aria-pressed', String(next));
+  cell.textContent = next ? '通过' : '失败';
+  refresh();
+});</script></body></html>

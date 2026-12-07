@@ -12,4 +12,4 @@
 
 **[在线阅读](https://elsa66666.github.io/coding-agent-research-note/coding-agent-evaluation.html)** · [源文件 coding-agent-evaluation.html](coding-agent-evaluation.html)
 
-长程 Coding Agent 评测方法手册。把评测流程整理成八步：出题、验题、定判分依据、跑实验、分阶段验收、算总分、检验裁判、发布结果。每一步对照 21 篇论文里的做法。
+长程 Coding Agent 评测方法手册。按四个部分整理评测中的痛点和解法：case 的构建和筛选、评测对象和指标、评测方式和 judge 可靠性验证、bad case 分析和数据飞轮。对照 21 篇论文里的做法。
